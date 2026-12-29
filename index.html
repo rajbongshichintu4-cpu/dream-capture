@@ -1,1 +1,22 @@
-
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dream' Capture</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101012;color:#f7f2e8;font:16px system-ui,sans-serif}main{max-width:680px;margin:auto;padding:20px}header{text-align:center;padding:28px 0}h1{font-family:Georgia,serif;color:#e6bb76;font-size:38px;margin:0}p{color:#c8c2b8;line-height:1.5}section{background:#202023;border:1px solid #383532;border-radius:18px;padding:20px;margin:16px 0}h2{margin:0 0 14px}input,button,a.action{display:block;width:100%;padding:14px;border-radius:9px;font:inherit;margin:9px 0}input{background:#131315;border:1px solid #555;color:white}button,a.action{background:#e6bb76;color:#18140e;border:0;font-weight:600;cursor:pointer;text-align:center;text-decoration:none}.secondary{background:#37373b;color:white}article{border-top:1px solid #444;padding:14px 0}small{color:#c8c2b8} [hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Dream' Capture</h1><p>Capture Your Dreams</p></header>
+<section id="guest" hidden><h2 id="guestName">Event Gallery</h2><p>Open your event photos in Google Drive.</p><a class="action" id="openGallery" target="_blank" rel="noopener noreferrer">View Photos</a><p>Access depends on the folder sharing settings.</p></section>
+<div id="admin"><section><h2>Event Dashboard</h2><p>Create a shareable gallery using your Google Drive folder.</p>
+<form id="create"><input id="name" placeholder="Event name" required maxlength="100"><input id="drive" type="url" placeholder="Google Drive folder link" required><button>Create Event</button></form><p id="msg" role="status"></p></section>
+<section><h2>My Events</h2><small>Saved in this browser only. Keep a backup of your links.</small><div id="events"></div></section></div>
+<script>
+const $=id=>document.getElementById(id);
+const valid=s=>{try{let u=new URL(s);return u.protocol==='https:'&&u.hostname==='drive.google.com'&&u.pathname.startsWith('/');}catch{return false}};
+const base=location.href.split('#')[0];
+function link(e){return base+'#gallery='+encodeURIComponent(JSON.stringify(e))}
+function read(){try{return JSON.parse(localStorage.getItem('dcEvents')||'[]')}catch{return []}}
+function save(a){localStorage.setItem('dcEvents',JSON.stringify(a))}
+function render(){let box=$('events');box.replaceChildren();let arr=read();if(!arr.length){box.textContent='No events yet.';return}arr.forEach((e,i)=>{if(!e||!valid(e.link))return;let a=document.createElement('article'),t=document.createElement('strong');t.textContent=e.name;a.append(t);let b=document.createElement('button');b.textContent='Copy gallery link';b.onclick=async()=>{let url=link(e);try{await navigator.clipboard.writeText(url);b.textContent='Copied!'}catch{prompt('Copy this gallery link',url)}};a.append(b);let c=document.createElement('a');c.className='action secondary';c.href=link(e);c.textContent='Preview gallery';a.append(c);let d=document.createElement('button');d.className='secondary';d.textContent='Remove from list';d.onclick=()=>{if(confirm('Remove this event from this browser?')){let v=read();v.splice(i,1);save(v);render()}};a.append(d);box.append(a)})}
+$('create').onsubmit=ev=>{ev.preventDefault();let name=$('name').value.trim(),link=$('drive').value.trim();if(!name||!valid(link)){ $('msg').textContent='Please enter a valid Google Drive link.';return}try{let a=read();a.push({name,link});save(a);$('create').reset();$('msg').textContent='Event created. Copy the gallery link below.';render()}catch{$('msg').textContent='Browser storage unavailable.'}};
+if(location.hash.startsWith('#gallery=')){try{let e=JSON.parse(decodeURIComponent(location.hash.slice(9)));if(!valid(e.link)||typeof e.name!=='string')throw Error();$('admin').hidden=true;$('guest').hidden=false;$('guestName').textContent=e.name;$('openGallery').href=e.link;}catch{$('admin').hidden=true;$('guest').hidden=false;$('guestName').textContent='Invalid gallery link';$('openGallery').hidden=true;}}
+render();
+</script></main></body></html>
